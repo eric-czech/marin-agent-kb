@@ -1,6 +1,6 @@
-# marin-agent-kb
+# marin-kb
 
-Private agent skills and context for the
+Agent skills and reference material for the
 [marin](https://github.com/marin-community/marin) project, consolidated from personal
 notes and gists. Three folders:
 
