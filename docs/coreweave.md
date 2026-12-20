@@ -1,7 +1,7 @@
 # CoreWeave
 
 Use the `marin` Iris hub at `https://iris.oa.dev` to run Marin workloads on
-CoreWeave. Run the VM commands below from `~/repos/marin-br/main`. The cluster and
+CoreWeave. Run the CLI examples from a current Marin checkout. The cluster and
 storage paths in this guide were checked on 2026-12-18. Use live Iris output and
 Marin's current configs when planning a new run.
 
@@ -9,9 +9,8 @@ Marin's current configs when planning a new run.
 
 Run `cloudflared` on the worker as the account that will use Iris. Open the
 printed URL on your desktop, sign in with your OpenAthena account, and leave the
-command running until it exits. The session is cached on the worker and can be
-reused from subsequent SSH sessions. The verified worker session had a 24-hour
-lifetime. Sign in again when Iris reports that it has expired.
+command running until it exits. Subsequent SSH sessions under the same worker
+account can reuse the cached login until it expires.
 
 For unattended access, use an authorized Cloudflare Access service-token pair in
 `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET`.
@@ -69,14 +68,11 @@ After Iris sign-in, mint one temporary profile. It works for humans and agents
 and is reused across direct storage reads until the printed expiration or shell
 exit. The `marin` broker issued a 12-hour credential by default at review time.
 `--duration 3600` requests one hour. The shell uses the public CoreWeave endpoint
-and removes its private credentials file at exit. A separate SSH session used
-the cached login to mint a one-hour credential and list metadata under
-`s3://marin-us-east-02a/marin/` without submitting an Iris job. [Tested Marin credential flow](https://github.com/marin-community/marin/blob/6ea17c2e248e202f72ffef8d30025f6fd1598ba4/docs/ops/coreweave-user-migration.md#L42-L72) · [Current broker limit](https://github.com/marin-community/marin/blob/main/lib/iris/config/marin.yaml)
+and removes its private credentials file at exit. [Tested Marin credential flow](https://github.com/marin-community/marin/blob/6ea17c2e248e202f72ffef8d30025f6fd1598ba4/docs/ops/coreweave-user-migration.md#L42-L72) · [Current broker limit](https://github.com/marin-community/marin/blob/main/lib/iris/config/marin.yaml)
 
 ```bash
 (
   set -euo pipefail
-  cd ~/repos/marin-br/main
   unset CW_KEY_ID CW_KEY_SECRET CW_SESSION_TOKEN
   unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_CONFIG_FILE
   AWS_SHARED_CREDENTIALS_FILE=$(mktemp "${TMPDIR:-/tmp}/marin-cw.XXXXXXXX")
