@@ -23,8 +23,7 @@ gcloud auth activate-service-account --key-file=eczech-agent.json
 export GOOGLE_APPLICATION_CREDENTIALS=/path/to/eczech-agent.json
 ```
 
-GCP can't re-download key material, so keep the key safe — `skills/setup-dev-vm.md`
-reuses an existing key rather than minting a new one.
+Keep any existing key in the VM's approved credential store.
 
 ## Scoped by design (no object deletes)
 

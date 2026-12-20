@@ -23,7 +23,7 @@ git clone --branch "$SRC" --origin origin git@github.com:marin-community/marin.g
 git -C "$DEST" checkout -b "$BR"      # original BR, not SLUG — git refs keep slashes
 ```
 
-Clone is over SSH (see the GitHub SSH key step in `skills/setup-dev-vm.md`).
+Verify that the VM can authenticate to GitHub over SSH before cloning. [GitHub SSH verification](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/testing-your-ssh-connection)
 
 ## Hand-off
 
