@@ -7,14 +7,19 @@ Marin's current configs when planning a new run.
 
 ## Access and placement
 
-Sign in through Cloudflare Access using `cloudflared`. On a headless VM, open the
-printed URL in your browser. For unattended access, use an authorized Cloudflare
-Access service-token pair in `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET`.
+Run `cloudflared` on the worker as the account that will use Iris. Open the
+printed URL on your desktop, sign in with your OpenAthena account, and leave the
+command running until it exits. The session is cached on the worker and can be
+reused from subsequent SSH sessions. The verified worker session had a 24-hour
+lifetime. Sign in again when Iris reports that it has expired.
+
+For unattended access, use an authorized Cloudflare Access service-token pair in
+`CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET`.
 Direct access to a CoreWeave spoke uses its Kubernetes context and port-forward
 from the operator guide. [Iris authentication](https://github.com/marin-community/marin/blob/main/lib/iris/OPS.md#authentication-interactive--headless) · [Direct CoreWeave access](https://github.com/marin-community/marin/blob/main/lib/iris/docs/coreweave.md#connecting)
 
 ```bash
-uv run --locked --package marin-iris --no-default-groups iris --cluster=marin login
+cloudflared access login --quiet https://iris.oa.dev
 uv run --locked --package marin-iris --no-default-groups iris --cluster=marin rpc controller list-peers
 ```
 
@@ -64,7 +69,9 @@ After Iris sign-in, mint one temporary profile. It works for humans and agents
 and is reused across direct storage reads until the printed expiration or shell
 exit. The `marin` broker issued a 12-hour credential by default at review time.
 `--duration 3600` requests one hour. The shell uses the public CoreWeave endpoint
-and removes its private credentials file at exit. [Tested Marin credential flow](https://github.com/marin-community/marin/blob/6ea17c2e248e202f72ffef8d30025f6fd1598ba4/docs/ops/coreweave-user-migration.md#L42-L72) · [Current broker limit](https://github.com/marin-community/marin/blob/main/lib/iris/config/marin.yaml)
+and removes its private credentials file at exit. A separate SSH session used
+the cached login to mint a one-hour credential and list metadata under
+`s3://marin-us-east-02a/marin/` without submitting an Iris job. [Tested Marin credential flow](https://github.com/marin-community/marin/blob/6ea17c2e248e202f72ffef8d30025f6fd1598ba4/docs/ops/coreweave-user-migration.md#L42-L72) · [Current broker limit](https://github.com/marin-community/marin/blob/main/lib/iris/config/marin.yaml)
 
 ```bash
 (
@@ -97,10 +104,11 @@ printed expiration. Start a new shell with the same setup when the profile expir
 
 ### From a CoreWeave Iris job
 
-Iris supplies normal jobs with renewable storage credentials and the in-cluster
-LOTA endpoint. Submit with the job's usual application secrets and let Iris handle
-CoreWeave S3 access. Sandbox jobs need separate storage configuration. LOTA caches
-are cluster-local, so plan for cold reads when moving compute. [In-job storage credentials](https://github.com/marin-community/marin/blob/6ea17c2e248e202f72ffef8d30025f6fd1598ba4/docs/ops/coreweave-user-migration.md#L23-L40) · [CoreWeave storage access](https://github.com/marin-community/marin/blob/main/lib/iris/docs/coreweave.md#coreweave-ai-object-storage-access)
+Iris supplies non-sandbox jobs with a storage profile and the in-cluster LOTA
+endpoint. Eligible running tasks renew their CoreWeave credentials through that
+profile even after the submitter's session expires. New submissions still need a
+valid Iris session. Sandbox jobs need separate storage configuration. LOTA caches
+are cluster-local, so plan for cold reads when moving compute. [In-job storage credentials](https://github.com/marin-community/marin/blob/6ea17c2e248e202f72ffef8d30025f6fd1598ba4/docs/ops/coreweave-user-migration.md#L23-L40) · [Task renewal requirements](https://github.com/marin-community/marin/blob/deb02da31f1625165bf160892848fe69402c4fdb/lib/iris/docs/secrets.md#coreweave-storage-keys) · [CoreWeave storage access](https://github.com/marin-community/marin/blob/main/lib/iris/docs/coreweave.md#coreweave-ai-object-storage-access)
 
 For CLI use, include `marin-rigging` in the job environment. Use `fsutil ls` to
 inspect a prefix, `fsutil cat --raw` to read a file, or `fsutil cp --no-clobber`
